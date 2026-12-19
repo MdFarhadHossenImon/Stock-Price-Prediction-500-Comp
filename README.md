@@ -1,191 +1,137 @@
-# 📈 Stock Price Prediction Using Machine Learning
+<div align="center">
 
-## 🎓 University AI Course Lab Final Project
+# 📈 Market Forecast: S&P 500 Stock Price Prediction
 
-This project was developed as the **Final Project** for our **University Artificial Intelligence (AI) Course Lab**.
-The project demonstrates the practical implementation of machine learning techniques for predicting stock prices using historical market data.
+**An interactive Streamlit dashboard that forecasts S&P 500 closing prices with a Random Forest model trained on 25+ years of market data.**
 
-The main goal of this project is to apply AI concepts in a real-world financial prediction system while gaining hands-on experience in model training, data visualization, and web application deployment.
+![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-App-FF4B4B?logo=streamlit&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-RandomForest-F7931E?logo=scikitlearn&logoColor=white)
+![Plotly](https://img.shields.io/badge/Plotly-Charts-3F4F75?logo=plotly&logoColor=white)
+![Git LFS](https://img.shields.io/badge/Dataset-Git%20LFS-F64935?logo=git&logoColor=white)
 
----
+🎓 *Final project for the University Artificial Intelligence (AI) Course Lab*
 
-
-
-## 📌 Project Overview
-
-This repository contains a machine learning-based stock price prediction system designed to forecast S&P 500 closing prices for up to **30 business days**.
-
-The Streamlit application lets users select from 503 S&P 500 symbols, review recent price history, and generate forecasts using a Random Forest model trained on historical close-to-close returns.
-
-The project includes:
-
-* 📊 Data preprocessing and cleaning
-* 🤖 Random Forest model training with past-return, momentum, and volatility features
-* 📈 Stock trend visualization
-* 🌐 Interactive Streamlit web application
-* 🔮 Future stock price prediction
+</div>
 
 ---
+
+## 📌 Overview
+
+**Market Forecast** lets you pick any of **503 S&P 500 companies** and see where its price may head over the next **1 to 30 business days**.
+
+For the selected stock, the app builds features from past returns, trains a `RandomForestRegressor` on the fly, checks it against a simple "no change" baseline, and then draws the history and the forecast together on one interactive chart.
 
 ## ✨ Features
 
-* Predict stock prices for the next 30 days
-* Visualize historical stock price trends
-* Interactive and responsive Streamlit UI
-* Real-time prediction visualization
-* Machine learning-based forecasting system
-* Easy-to-use web interface
+| | Feature | Details |
+|---|---|---|
+| 🔎 | **Stock picker** | Searchable list of 503 S&P 500 symbols with company names |
+| 🗓️ | **Forecast horizon** | Slider from 1 to 30 business days (weekends skipped) |
+| 🤖 | **On-the-fly training** | A Random Forest is trained for each stock when you select it |
+| 📊 | **Honest metrics** | Latest close, N-day forecast with % change, model MAE vs. no-change MAE |
+| 📈 | **Interactive chart** | Plotly chart of recent history plus the dashed forecast line |
+| ⚡ | **Fast reloads** | Market data is cached with `st.cache_data` for one hour |
+| 🎨 | **Custom UI** | Dark sidebar, metric cards and a clean light dashboard |
 
----
+## 🧠 How the model works
 
-## 🛠️ Technologies Used
+1. **Load data**: daily OHLCV prices for every symbol (2000 to 2026) from `sp500_stocks.csv`.
+2. **Engineer features** (past data only, so there is no look-ahead):
+   - Lagged daily returns: 1, 2, 3, 5, 10 and 20 days
+   - Momentum over 5 and 20 days
+   - Rolling volatility over 5 and 20 days
+3. **Train**: a `RandomForestRegressor` (200 trees) predicts the **next day's return**, using the first 80% of history in time order.
+4. **Validate**: the last 20% is used to compute the mean absolute error (MAE) in dollars, compared with a baseline that assumes tomorrow's price equals today's.
+5. **Forecast**: predictions are made one business day at a time, each feeding the next (recursive forecasting).
 
-The project utilizes the following technologies and libraries:
+> ⚠️ This is an educational project. Forecasts are not financial advice.
 
-* **Python**
-* **Streamlit**
-* **Pandas**
-* **NumPy**
-* **Scikit-learn**
-* **Plotly**
+## 🛠️ Tech Stack
 
----
+- **Python**: core language
+- **Streamlit**: web dashboard
+- **Pandas & NumPy**: data handling and feature engineering
+- **scikit-learn**: Random Forest model and metrics
+- **Plotly**: interactive charts
+- **TensorFlow / Keras**: experimental LSTM helpers in `model.py`
 
-## ⚙️ Setup and Installation
+## 🚀 Getting Started
 
-To run this project locally, follow the steps below:
+### Prerequisites
 
-### 1️⃣ Clone the Repository
+- Python 3.9 or newer
+- [Git LFS](https://git-lfs.com/) (the stock dataset is about 290 MB)
 
-```bash id="9rkqgb"
-git clone https://github.com/MdFarhadHossenImon/Stock-Price-Prediction-500-Comp.git
-
-cd Stock-Price-Prediction-500-Comp
-```
-
----
-
-### 2️⃣ Create a Virtual Environment
-
-```bash id="b6ikf8"
-python -m venv env
-```
-
-Activate the environment:
-
-#### Windows
-
-```bash id="f5gxyo"
-env\Scripts\activate
-```
-
-#### Linux / Mac
-
-```bash id="0ydzxh"
-source env/bin/activate
-```
-
----
-
-### 3️⃣ Install Dependencies
-
-```bash id="r5wk94"
-pip install -r requirements.txt
-```
-
----
-
-### 4️⃣ Download the Dataset
-
-Install [Git LFS](https://git-lfs.com/), then run:
+### Installation
 
 ```bash
+# 1. Clone the repository
+git clone https://github.com/MdFarhadHossenImon/Stock-Price-Prediction-500-Comp.git
+cd Stock-Price-Prediction-500-Comp
+
+# 2. Download the dataset tracked by Git LFS
 git lfs install
 git lfs pull
-```
 
----
+# 3. Create and activate a virtual environment
+python -m venv env
+source env/bin/activate        # Windows: env\Scripts\activate
 
-### 5️⃣ Run the Streamlit Application
+# 4. Install dependencies
+pip install -r requirements.txt
 
-```bash id="z7j62o"
+# 5. Run the app
 streamlit run main.py
 ```
 
----
+The dashboard opens at **http://localhost:8501**.
+
+> 💡 You can also open the repo in **GitHub Codespaces**. The included dev container installs everything and starts the app automatically.
 
 ## 📂 Project Structure
 
-```plaintext id="2ghgk4"
+```text
 Stock-Price-Prediction-500-Comp/
-│
+├── .devcontainer/
+│   └── devcontainer.json      # Codespaces / VS Code dev container setup
 ├── new dataset stock/
-│   ├── sp500_stocks.csv     # Daily OHLCV history (tracked with Git LFS)
-│   └── sp500_companies.csv # Company names and metadata
-├── model.py                 # Machine learning model training script
-├── main.py                  # Streamlit web application
-├── requirements.txt         # Python dependencies
-├── README.md                # Project documentation
-├── .gitattributes           # Git LFS tracking rules
-└── .gitignore               # Ignored local files
+│   ├── sp500_stocks.csv       # Daily OHLCV history, 2000 to 2026 (Git LFS)
+│   └── sp500_companies.csv    # Company names and metadata
+├── main.py                    # Streamlit dashboard + Random Forest pipeline
+├── model.py                   # Experimental LSTM helper functions (Keras)
+├── requirements.txt           # Python dependencies
+├── .gitattributes             # Git LFS tracking rules
+└── README.md
 ```
-
----
 
 ## 📊 Dataset
 
-The application uses `new dataset stock/sp500_stocks.csv`, a daily OHLCV dataset covering 2000 through 2026 for 503 S&P 500 symbols. The approximately 290 MB stock file is stored with Git LFS; `sp500_companies.csv` provides company names for the selector.
-
-The app loads the selected symbol's closing prices, creates features using past returns only, and trains a Random Forest regressor to predict one-day returns. It compares the model's validation mean absolute error against a previous-close baseline, then recursively generates forecasts for business days.
-
----
-
-## 🤖 Machine Learning Workflow
-
-The project follows these major steps:
-
-1. Data Collection
-2. Data Cleaning & Preprocessing
-3. Feature Engineering
-4. Model Training using a Random Forest regressor
-5. Prediction Generation
-6. Data Visualization
-7. Deployment with Streamlit
-
----
+| File | Contents |
+|---|---|
+| `sp500_stocks.csv` | Date, open, high, low, close, volume and symbol for 503 S&P 500 companies, 2000 to 2026 |
+| `sp500_companies.csv` | Symbol to company name mapping (plus sector and other metadata) |
 
 ## 🔮 Future Scope
 
-Future improvements that can be added to the project:
+- 📡 Live market data from a stock API
+- 📈 Compare several stocks side by side
+- 🧪 Try LSTM, XGBoost and other models and compare them
+- ☁️ Deploy to Streamlit Community Cloud
 
-* 📡 Integration with live stock market APIs
-* 📊 Advanced chart visualizations
-* 📈 Multiple stock comparison system
-* 🤖 More accurate AI prediction models
-* ☁️ Cloud deployment support
-* 📱 Mobile responsive optimization
+## 👨‍💻 Developers
 
----
-
-## 👨‍💻 Developer Information
-
-### Md Farhad Hossen Imon
-
-🔗 LinkedIn: https://www.linkedin.com/in/md-farhad-hossen-imon-403a25259/
-💻 GitHub: https://github.com/MdFarhadHossenImon
-
-### Md. Iftaker Hossain
-
-🔗 LinkedIn: https://www.linkedin.com/in/ifhhamim/
-💻 GitHub: https://github.com/ifhhamim
-
+| Name | LinkedIn | GitHub |
+|---|---|---|
+| **Md Farhad Hossen Imon** | [LinkedIn](https://www.linkedin.com/in/md-farhad-hossen-imon-403a25259/) | [@MdFarhadHossenImon](https://github.com/MdFarhadHossenImon) |
+| **Md. Iftaker Hossain** | [LinkedIn](https://www.linkedin.com/in/ifhhamim/) | [@ifhhamim](https://github.com/ifhhamim) |
 
 ## 📜 License
 
 This project is licensed under the MIT License.
 
----
+<div align="center">
 
-## ⭐ Support
+⭐ If you found this project useful, please give it a star!
 
-If you like this project, consider giving it a ⭐ on GitHub and sharing your feedback.
+</div>
