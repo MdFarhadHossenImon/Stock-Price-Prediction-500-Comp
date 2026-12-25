@@ -12,6 +12,10 @@
 
 🎓 *Final project for the University Artificial Intelligence (AI) Course Lab*
 
+### 🚀 [Open the live demo](https://mdfarhadhossenimon.netlify.app/market-forecast/)
+
+Runs in your browser. The first load takes about 30 seconds.
+
 </div>
 
 ---
@@ -87,6 +91,8 @@ streamlit run main.py
 
 The dashboard opens at **http://localhost:8501**.
 
+To host the browser version, run `python build_web_data.py` once and publish the folder as a static site.
+
 > 💡 You can also open the repo in **GitHub Codespaces**. The included dev container installs everything and starts the app automatically.
 
 ## 📂 Project Structure
@@ -98,6 +104,9 @@ Stock-Price-Prediction-500-Comp/
 ├── new dataset stock/
 │   ├── sp500_stocks.csv       # Daily OHLCV history, 2000 to 2026 (Git LFS)
 │   └── sp500_companies.csv    # Company names and metadata
+├── index.html                 # Runs the app in the browser with stlite
+├── data_source.py             # Loads the dataset
+├── build_web_data.py          # Splits the dataset into small files for the web version
 ├── main.py                    # Streamlit dashboard + Random Forest pipeline
 ├── model.py                   # Experimental LSTM helper functions (Keras)
 ├── requirements.txt           # Python dependencies
@@ -117,7 +126,6 @@ Stock-Price-Prediction-500-Comp/
 - 📡 Live market data from a stock API
 - 📈 Compare several stocks side by side
 - 🧪 Try LSTM, XGBoost and other models and compare them
-- ☁️ Deploy to Streamlit Community Cloud
 
 ## 👨‍💻 Developers
 

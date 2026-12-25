@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Market Forecast (S&amp;P 500)</title>
+  <meta name="description" content="Forecast S&amp;P 500 stock prices with a Random Forest, running in the browser.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@stlite/browser@1.16.0/build/stlite.css">
+</head>
+<body>
+  <noscript>This app needs JavaScript.</noscript>
+  <div id="root"></div>
+  <!-- Runs the Streamlit app inside the browser with stlite, so no server is needed. -->
+  <script type="module">
+    import { mount } from "https://cdn.jsdelivr.net/npm/@stlite/browser@1.16.0/build/stlite.js";
+
+    mount({
+      entrypoint: "main.py",
+      streamlitConfig: { "client.toolbarMode": "viewer" },
+      requirements: ["pandas", "scikit-learn", "plotly"],
+      files: {
+        "main.py": { url: "./main.py" },
+        "data_source.py": { url: "./data_source.py" },
+        "new dataset stock/sp500_companies.csv": { url: "./new dataset stock/sp500_companies.csv" },
+      },
+      // The full dataset is 290 MB, so the browser loads one small file per stock.
+      env: { WEB_DATA_URL: new URL("web_data/", window.location.href).href },
+    }, document.getElementById("root"));
+  </script>
+</body>
+</html>

@@ -2,10 +2,11 @@ import streamlit as st
 import numpy as np
 import pandas as pd
 from datetime import timedelta
-from pathlib import Path
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_absolute_error
 import plotly.graph_objects as go
+
+from data_source import load_company_names, load_prices, load_symbols
 
 st.set_page_config(
     page_title="Market Forecast",
@@ -128,6 +129,12 @@ st.markdown(
             border-radius: 8px;
         }
 
+        [data-testid="stSidebar"] [data-testid="stSelectbox"] div:has(> input),
+        [data-testid="stSidebar"] [data-testid="stSelectbox"] input {
+            background: #1d2939;
+            color: #e4e7ec;
+        }
+
         [data-testid="stSlider"] {
             padding-top: 0.25rem;
         }
@@ -137,26 +144,8 @@ st.markdown(
 )
 
 # Load the 25-year S&P 500 dataset.
-dataset_dir = Path(__file__).resolve().parent / "new dataset stock"
-stocks_path = dataset_dir / "sp500_stocks.csv"
-companies_path = dataset_dir / "sp500_companies.csv"
-
-
-@st.cache_data(ttl=3600, show_spinner="Loading 25 years of market data...")
-def load_market_data():
-    stocks = pd.read_csv(
-        stocks_path,
-        parse_dates=["date"],
-        usecols=["date", "open", "high", "low", "close", "volume", "symbol"],
-    )
-    stocks = stocks.sort_values(["symbol", "date"])
-    companies = pd.read_csv(companies_path)
-    names = dict(zip(companies["symbol"], companies["company"]))
-    return stocks, names
-
-
-stocks, company_names = load_market_data()
-symbols = sorted(stocks["symbol"].dropna().unique())
+company_names = load_company_names()
+symbols = load_symbols()
 symbol_options = {
     f"{symbol} - {company_names.get(symbol, symbol)}": symbol
     for symbol in symbols
@@ -187,12 +176,7 @@ with st.sidebar:
     )
     st.caption("The model refreshes automatically when settings change.")
 
-symbol_data = (
-    stocks.loc[stocks["symbol"] == target_symbol, ["date", "open", "high", "low", "close", "volume"]]
-    .dropna()
-    .copy()
-)
-symbol_data = symbol_data.sort_values("date").reset_index(drop=True)
+symbol_data = load_prices(target_symbol)
 
 daily_returns = symbol_data["close"].pct_change()
 feature_data = pd.DataFrame({
@@ -224,14 +208,20 @@ split_index = int(len(feature_data) * 0.8)
 X_train, X_val = X.iloc[:split_index], X.iloc[split_index:]
 y_train, y_val = y.iloc[:split_index], y.iloc[split_index:]
 
-model = RandomForestRegressor(
-    n_estimators=200,
-    min_samples_leaf=max(2, min(20, len(X_train) // 20)),
-    max_features=0.8,
-    random_state=42,
-    n_jobs=-1,
-)
-model.fit(X_train, y_train)
+
+@st.cache_resource(max_entries=10, show_spinner="Training the model...")
+def train_model(symbol, _X_train, _y_train):
+    model = RandomForestRegressor(
+        n_estimators=200,
+        min_samples_leaf=max(2, min(20, len(_X_train) // 20)),
+        max_features=0.8,
+        random_state=42,
+        n_jobs=-1,
+    )
+    return model.fit(_X_train, _y_train)
+
+
+model = train_model(target_symbol, X_train, y_train)
 
 validation_previous_close = feature_data["previous_close"].iloc[split_index:]
 validation_actual_close = feature_data["target_close"].iloc[split_index:]
